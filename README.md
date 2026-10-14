@@ -139,6 +139,283 @@ Conceptually, it could support multiple capabilities under one umbrella:
 - public health dashboarding
 - research data support
 
+## Infrastructure For 25 Million People
+
+If Dhanvantari is intended to support healthcare for roughly 25 million people across Nepal, the infrastructure must be designed as national digital public infrastructure rather than as a single hospital application.
+
+The right target is not "one giant server." The right target is a layered platform with:
+
+- central national infrastructure for shared intelligence and model operations
+- regional or provincial infrastructure for resilience and lower latency
+- facility-level systems for capture, caching, and local workflows
+- offline-capable tools for low-connectivity health posts
+
+## Capacity Planning Assumptions
+
+For planning purposes, the platform should assume:
+
+- millions of longitudinal patient records over time
+- thousands of concurrent users across facilities
+- periodic national reporting and analytics bursts
+- continuous ingestion of clinical, lab, pharmacy, and public health data
+- mixed workloads including transaction processing, analytics, forecasting, and LLM inference
+
+The infrastructure must therefore separate:
+
+- operational healthcare transactions
+- analytics and reporting
+- ML training
+- online model inference
+- document and knowledge retrieval
+
+## Recommended High-Level Architecture
+
+### 1. Facility Layer
+
+This is the layer used by health posts, clinics, and hospitals.
+
+It should include:
+
+- web and mobile applications for registration, triage, documentation, and decision support
+- local cache or edge node for intermittent connectivity sites
+- store-and-forward synchronization for remote areas
+- basic local reporting and printing capability
+- strong identity and audit controls for staff access
+
+For many rural sites, this layer should continue operating even when internet connectivity is unstable.
+
+### 2. Integration Layer
+
+This layer moves data safely between facilities and national systems.
+
+It should include:
+
+- API gateway for all clients and partner systems
+- interoperability services for standards such as HL7 FHIR where possible
+- message queue or event bus for reliable asynchronous data exchange
+- master patient identity and facility registry
+- terminology services for diagnoses, labs, medicines, and coding
+
+This is essential because a national healthcare platform will fail if every hospital and clinic integrates differently.
+
+### 3. Core Data Layer
+
+This is the long-term system of record and analytics foundation.
+
+It should include:
+
+- transactional database for operational workflows
+- longitudinal patient data store
+- data warehouse or lakehouse for analytics and forecasting
+- object storage for documents, imaging metadata, model artifacts, and backups
+- search index for fast retrieval across records and knowledge content
+
+A realistic design uses different data stores for different purposes instead of forcing all workloads into one database.
+
+### 4. Intelligence Layer
+
+This layer provides AI, ML, and LLM capabilities.
+
+It should include:
+
+- feature store for model inputs
+- training environment for predictive models
+- inference services for real-time and batch predictions
+- retrieval system for clinical and policy knowledge
+- LLM serving stack for summarization, Q&A, and workflow assistance
+- model registry, evaluation, and monitoring pipelines
+
+This layer should be isolated from the core transaction path so heavy model activity does not slow facility operations.
+
+### 5. National Public Health Layer
+
+This layer supports surveillance, planning, and emergency response.
+
+It should include:
+
+- district and province dashboards
+- outbreak early warning pipelines
+- disease trend monitoring
+- medicine demand forecasting
+- hospital capacity and referral analytics
+- research and policy workspaces with controlled de-identification
+
+## Compute Requirements
+
+At this scale, infrastructure should be split into three major compute classes:
+
+- general application compute
+- data and analytics compute
+- GPU or accelerator compute for AI workloads
+
+### General Application Compute
+
+Needed for:
+
+- APIs
+- authentication
+- workflow services
+- integration services
+- frontend delivery
+
+This should run on containerized infrastructure such as Kubernetes or an equivalent managed orchestration platform.
+
+### Data And Analytics Compute
+
+Needed for:
+
+- ETL and ELT pipelines
+- dashboards and reporting
+- batch risk scoring
+- surveillance aggregation
+- warehouse queries
+
+This should run separately from user-facing clinical applications.
+
+### GPU Compute
+
+Needed for:
+
+- LLM inference
+- document understanding
+- speech and language pipelines
+- model fine-tuning
+- selected training workloads
+
+Not every workload needs GPUs. Most forecasting, tabular risk models, and operational analytics can run efficiently on CPU infrastructure. GPU resources should be reserved for LLM and advanced model workloads.
+
+## Storage Requirements
+
+A national healthcare AI platform should plan for:
+
+- structured clinical records
+- scanned forms and attachments
+- laboratory and diagnostic results
+- model features and training datasets
+- audit logs
+- backups and disaster recovery copies
+
+The storage design should include:
+
+- relational databases for core transactions
+- object storage for large files and model artifacts
+- warehouse or lakehouse storage for analytics
+- encrypted backups across separate locations
+
+## Networking Requirements
+
+The network design must reflect Nepal's uneven connectivity.
+
+Required characteristics:
+
+- secure VPN or private connectivity for larger hospitals where possible
+- TLS everywhere for public internet transport
+- local buffering and retry for remote facilities
+- CDN or edge delivery for static application assets
+- network segmentation between clinical systems, analytics, and admin systems
+
+The system should assume that some health posts will be partially offline for part of the day and design synchronization around that reality.
+
+## Availability And Resilience
+
+For national use, Dhanvantari should target high availability for core services and graceful degradation for remote sites.
+
+This means:
+
+- at least two production availability zones or data center locations
+- active monitoring and automated alerting
+- regular encrypted backups
+- tested disaster recovery
+- queuing and replay for failed data transfers
+- local read/write fallback modes for low-connectivity facilities
+
+The design goal should be: remote facilities can continue essential work locally, while national systems recover without data loss when links return.
+
+## Security And Governance Infrastructure
+
+Because this is healthcare infrastructure, security cannot be added later.
+
+The platform should include:
+
+- centralized identity and access management
+- role-based and attribute-based access controls
+- audit logging for every sensitive action
+- encryption in transit and at rest
+- secrets management
+- security information and event monitoring
+- data retention and deletion policies
+- consent, privacy, and governance workflows
+
+For research and policy analytics, separate de-identified environments should be used instead of exposing raw operational data broadly.
+
+## Suggested Deployment Model
+
+For Nepal, a pragmatic deployment model would be:
+
+- national primary cloud or data center environment
+- secondary disaster recovery environment in a separate location
+- regional integration or cache nodes where justified
+- local edge instances for selected hospitals and low-connectivity districts
+
+This can be delivered in phases:
+
+### Phase 1
+
+- central platform
+- pilot facilities
+- basic API gateway
+- operational database
+- warehouse
+- initial dashboards
+- limited ML workloads
+
+### Phase 2
+
+- more hospitals and districts
+- stronger interoperability
+- batch risk prediction
+- outbreak forecasting
+- stronger audit and governance
+
+### Phase 3
+
+- nationwide onboarding
+- edge support for remote facilities
+- mature LLM services
+- research environments
+- national capacity planning and supply forecasting
+
+## Team Infrastructure Needed
+
+Infrastructure is not only hardware and cloud. A platform of this scale needs operating teams for:
+
+- platform engineering
+- site reliability engineering
+- cybersecurity
+- data engineering
+- ML engineering
+- interoperability and standards
+- clinical informatics
+- support and field deployment
+
+Without this operating model, even good technical architecture will become unstable at national scale.
+
+## Practical Recommendation
+
+For 25 million people, start with infrastructure sized for:
+
+- a strong national core platform
+- a few high-volume pilot hospitals
+- a district-level public health pipeline
+- offline-first support for selected remote health posts
+
+Then scale through measured phases, because the hard part is not only compute size. The hard part is interoperability, governance, data quality, reliability, and operational adoption across the healthcare system.
+
+## Related Documents
+
+- [Nepal Government Data Centers](docs/nepal-government-datacenters.md)
+- [Infrastructure Blueprint](docs/infrastructure-blueprint.html)
+
 ## Initial README Purpose
 
 This repository starts by capturing the project's founding idea:
@@ -153,4 +430,3 @@ Build `Dhanvantari`, a national AI/ML/LLM healthcare platform for Nepal that can
 - define privacy, consent, and governance requirements
 - decide MVP scope for health posts, clinics, and hospitals
 - design the first predictive models and LLM workflows
-

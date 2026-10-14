@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhanvantari Infrastructure Blueprint</title>
+  <style>
+    :root {
+      --bg: #f5efe4;
+      --surface: #fffdf8;
+      --surface-strong: #f2e3c6;
+      --ink: #1f2933;
+      --muted: #52606d;
+      --accent: #9f2d20;
+      --accent-soft: #f8d9c7;
+      --line: #d6c6a5;
+      --good: #1f7a4c;
+      --warn: #8a5b00;
+      --shadow: 0 18px 45px rgba(58, 44, 19, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top right, rgba(159, 45, 32, 0.08), transparent 24rem),
+        linear-gradient(180deg, #f8f3ea 0%, var(--bg) 100%);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 72px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(242, 227, 198, 0.92));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      padding: 36px;
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.15;
+      margin: 0 0 14px;
+      color: #14202b;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      max-width: 12ch;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      margin-top: 38px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin-top: 24px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      max-width: 64ch;
+      color: var(--muted);
+    }
+
+    .hero-card {
+      background: rgba(255, 253, 248, 0.86);
+      border: 1px solid rgba(214, 198, 165, 0.95);
+      border-radius: 18px;
+      padding: 18px;
+      align-self: start;
+    }
+
+    .hero-card h3 {
+      margin-top: 0;
+    }
+
+    .hero-card ul,
+    .section ul,
+    .section ol {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .section {
+      margin-top: 34px;
+      background: rgba(255, 253, 248, 0.74);
+      border: 1px solid rgba(214, 198, 165, 0.7);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(6px);
+    }
+
+    .band {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .layer {
+      border-left: 5px solid var(--accent);
+      padding-left: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.7rem;
+      color: var(--accent);
+    }
+
+    .note {
+      border-left: 5px solid var(--warn);
+      background: #fff8e8;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 18px;
+    }
+
+    .success {
+      border-left-color: var(--good);
+      background: #eefaf3;
+    }
+
+    .footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner,
+      .grid,
+      .two-col,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        padding: 18px 14px 44px;
+      }
+
+      .hero-inner,
+      .section,
+      .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <p class="kicker">Dhanvantari / Infrastructure Blueprint</p>
+          <h1>Architecture Plan for a 25 Million Person Healthcare AI Platform</h1>
+          <p class="lead">
+            This document describes the target infrastructure shape for Dhanvantari as a national AI, ML, and LLM platform for healthcare in Nepal. The system is designed for nationwide use across health posts, clinics, hospitals, teaching hospitals, and research institutions.
+          </p>
+        </div>
+        <aside class="hero-card">
+          <h3>Planning Baseline</h3>
+          <ul>
+            <li>National population target: 25 million people</li>
+            <li>Mixed online and low-connectivity environments</li>
+            <li>Clinical, public health, and research workloads</li>
+            <li>Operational system plus predictive intelligence</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Scale Assumptions</span>
+      <h2>What the infrastructure must handle</h2>
+      <p>
+        Dhanvantari should not be designed as a single hospital application. It should be designed as national digital public infrastructure with a transaction layer, analytics layer, and intelligence layer that can operate together without interfering with each other.
+      </p>
+      <div class="metrics">
+        <div class="metric">
+          <strong>25M</strong>
+          Population planning target
+        </div>
+        <div class="metric">
+          <strong>1000s</strong>
+          Concurrent staff users across facilities
+        </div>
+        <div class="metric">
+          <strong>24/7</strong>
+          National service expectation
+        </div>
+        <div class="metric">
+          <strong>2+</strong>
+          Data center or availability-zone footprint
+        </div>
+      </div>
+      <div class="note">
+        The hard problem is not only compute scale. The harder problems are interoperability, reliability, offline operation, data quality, security, and adoption across very different facility types.
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Target Shape</span>
+      <h2>Recommended platform layers</h2>
+      <div class="layer">
+        <h3>1. Facility Layer</h3>
+        <p>Health posts, clinics, and hospitals need web and mobile tools for registration, triage, documentation, reporting, and decision support. Remote facilities also need local caching, store-and-forward synchronization, and local fallback modes during connectivity loss.</p>
+      </div>
+      <div class="layer">
+        <h3>2. Integration Layer</h3>
+        <p>An API gateway, message bus, interoperability services, terminology services, master patient identity, and facility registry are required to stop every facility from becoming a custom one-off integration problem.</p>
+      </div>
+      <div class="layer">
+        <h3>3. Core Data Layer</h3>
+        <p>The core platform needs operational databases for transactions, longitudinal patient records, object storage for files and artifacts, and a warehouse or lakehouse for analytics and forecasting.</p>
+      </div>
+      <div class="layer">
+        <h3>4. Intelligence Layer</h3>
+        <p>This includes feature stores, model training environments, real-time and batch inference services, retrieval systems, model registry, evaluation pipelines, and LLM serving infrastructure.</p>
+      </div>
+      <div class="layer">
+        <h3>5. National Public Health Layer</h3>
+        <p>District and province dashboards, outbreak monitoring, medicine demand forecasting, referral analytics, and controlled research environments should sit above the national data foundation.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Compute Design</span>
+      <h2>Separate compute by workload</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>General Application Compute</h3>
+          <p>Run APIs, authentication, workflow services, notification services, frontend delivery, and interoperability components on container orchestration infrastructure such as Kubernetes or a similar managed platform.</p>
+          <ul>
+            <li>Autoscaling stateless services</li>
+            <li>Dedicated background workers</li>
+            <li>Isolated integration jobs</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Data and Analytics Compute</h3>
+          <p>ETL, ELT, dashboards, warehouse queries, population risk scoring, and surveillance aggregation should run on a separate data plane so analytics load does not degrade clinical operations.</p>
+          <ul>
+            <li>Scheduled and event-driven pipelines</li>
+            <li>Batch scoring jobs</li>
+            <li>Warehouse and BI capacity pools</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>GPU and Accelerator Compute</h3>
+          <p>Reserve GPU infrastructure for LLM inference, document understanding, speech pipelines, and selective fine-tuning. Most tabular forecasting and rule-based analytics can remain CPU-based.</p>
+          <ul>
+            <li>Dedicated inference clusters</li>
+            <li>Queue-based GPU job isolation</li>
+            <li>Separate budgets and capacity planning</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Edge Compute</h3>
+          <p>Selected hospitals and low-connectivity districts should have lightweight local nodes for caching, synchronization, and limited local operations when central services are unreachable.</p>
+          <ul>
+            <li>Local cache and sync agents</li>
+            <li>Store-and-forward transaction queues</li>
+            <li>Offline-first workflow support</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Data Design</span>
+      <h2>Use multiple storage systems on purpose</h2>
+      <div class="two-col">
+        <div>
+          <h3>Operational Data</h3>
+          <ul>
+            <li>Relational databases for patient workflows and transactional integrity</li>
+            <li>Audit logs for every sensitive access and update</li>
+            <li>High-availability replicas for critical systems</li>
+          </ul>
+
+          <h3>Analytical Data</h3>
+          <ul>
+            <li>Warehouse or lakehouse for longitudinal and population analysis</li>
+            <li>Feature pipelines for risk scoring and forecasting</li>
+            <li>De-identified research zones for approved analytical work</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Object and Search Storage</h3>
+          <ul>
+            <li>Object storage for scanned forms, attachments, model artifacts, and backups</li>
+            <li>Search index for record lookup and knowledge retrieval</li>
+            <li>Lifecycle rules for retention, archival, and deletion</li>
+          </ul>
+
+          <h3>Why this matters</h3>
+          <p>
+            A national healthcare platform should not force transactions, document storage, analytics, and AI retrieval into one database. Purpose-built storage layers reduce risk and improve performance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Network and Resilience</span>
+      <h2>Design for uneven connectivity</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Connectivity Model</h3>
+          <ul>
+            <li>TLS for all external communication</li>
+            <li>VPN or private links for major hospitals where possible</li>
+            <li>Retry, buffering, and resumable sync for rural sites</li>
+            <li>CDN or edge delivery for static assets</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Availability Model</h3>
+          <ul>
+            <li>At least two production locations</li>
+            <li>Disaster recovery environment with tested failover</li>
+            <li>Backup encryption and regular restore drills</li>
+            <li>Graceful degradation at the facility level</li>
+          </ul>
+        </article>
+      </div>
+      <div class="note success">
+        The right availability goal is not that every remote site is always online. The right goal is that essential clinical work continues locally and synchronizes safely once connectivity returns.
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Security and Governance</span>
+      <h2>Healthcare-grade controls are mandatory</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Access Control</h3>
+          <ul>
+            <li>Central identity and access management</li>
+            <li>Role-based and attribute-based permissions</li>
+            <li>Strong authentication for privileged users</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Data Protection</h3>
+          <ul>
+            <li>Encryption in transit and at rest</li>
+            <li>Secrets management and key rotation</li>
+            <li>Retention, deletion, and consent workflows</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Monitoring</h3>
+          <ul>
+            <li>Security event logging</li>
+            <li>Operational observability for APIs, jobs, and models</li>
+            <li>Audit trails for sensitive actions and model outputs</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Research Separation</h3>
+          <ul>
+            <li>De-identified environments for secondary use</li>
+            <li>Strict governance for access approvals</li>
+            <li>Separation from live operational systems</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Deployment Strategy</span>
+      <h2>Phased national rollout</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Phase 1</h3>
+          <ul>
+            <li>National core environment</li>
+            <li>Pilot hospitals and selected districts</li>
+            <li>Operational database, warehouse, and API gateway</li>
+            <li>Initial dashboards and limited ML workloads</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Phase 2</h3>
+          <ul>
+            <li>Broader interoperability rollout</li>
+            <li>Batch risk prediction and outbreak forecasting</li>
+            <li>Improved governance and observability</li>
+            <li>Selected edge deployments</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Phase 3</h3>
+          <ul>
+            <li>Nationwide facility onboarding</li>
+            <li>Mature LLM services</li>
+            <li>Research workspaces and planning analytics</li>
+            <li>Capacity and supply forecasting at national level</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Operating Teams</h3>
+          <ul>
+            <li>Platform engineering</li>
+            <li>Site reliability engineering</li>
+            <li>Cybersecurity</li>
+            <li>Data, ML, interoperability, and clinical informatics</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Financial Planning</span>
+      <h2>CAPEX and OPEX estimation</h2>
+      <p>
+        For Dhanvantari, cost planning should be presented as decision ranges, not false precision. Final cost will depend on whether the platform is hosted primarily in government facilities, in a sovereign cloud arrangement, or in a hybrid model with dedicated AI infrastructure.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Estimated CAPEX Categories</h3>
+          <ul>
+            <li>initial application platform build and integration setup</li>
+            <li>data platform foundation and migration tooling</li>
+            <li>security stack, identity, audit, and observability setup</li>
+            <li>edge hardware for selected hospitals and remote facilities</li>
+            <li>network upgrades, secure connectivity, and failover setup</li>
+            <li>GPU or accelerator hardware if procured directly</li>
+            <li>backup, disaster recovery, and storage foundation</li>
+            <li>training, rollout, and national onboarding support</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Estimated OPEX Categories</h3>
+          <ul>
+            <li>cloud or data center hosting</li>
+            <li>database, storage, and backup growth</li>
+            <li>GPU inference and model-serving costs</li>
+            <li>software subscriptions and security licensing</li>
+            <li>internet, private connectivity, and edge support</li>
+            <li>24/7 operations, SRE, support, and incident response</li>
+            <li>model retraining, evaluation, and data engineering</li>
+            <li>field deployment, training refresh, and vendor support</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="two-col" style="margin-top: 20px;">
+        <div class="card">
+          <h3>Illustrative CAPEX Range</h3>
+          <p>
+            For a serious national foundation, an initial capital program could plausibly fall in the range of <strong>USD 8 million to 25 million</strong>, depending on how much is already available from government infrastructure and whether GPU capacity is rented or purchased.
+          </p>
+          <ul>
+            <li><strong>Lower end:</strong> reuse of existing government facilities, limited pilots, more managed services, minimal owned AI hardware</li>
+            <li><strong>Middle range:</strong> hybrid deployment, stronger DR, regional caching, selected edge rollout, moderate AI infrastructure</li>
+            <li><strong>Upper end:</strong> dedicated national platform build-out, broad facility onboarding, direct GPU procurement, stronger sovereign hosting requirements</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Illustrative Annual OPEX Range</h3>
+          <p>
+            Recurring annual operating cost could plausibly fall in the range of <strong>USD 3 million to 12 million per year</strong>, with AI inference, staffing, storage growth, and connectivity support becoming the largest long-term cost drivers.
+          </p>
+          <ul>
+            <li><strong>Lower end:</strong> narrower scope, lighter model usage, slower onboarding, smaller support footprint</li>
+            <li><strong>Middle range:</strong> multi-tier national usage with analytics, forecasting, and moderate LLM traffic</li>
+            <li><strong>Upper end:</strong> broad nationwide usage, high-availability operations, large AI workloads, substantial edge and support requirements</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 20px;">
+        <article class="card">
+          <h3>Main CAPEX Drivers</h3>
+          <ul>
+            <li>how much infrastructure can be reused from government systems</li>
+            <li>whether GPU infrastructure is owned or rented</li>
+            <li>number of early pilot facilities and pace of scale-up</li>
+            <li>required data migration and interoperability complexity</li>
+            <li>extent of edge deployment in low-connectivity districts</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Main OPEX Drivers</h3>
+          <ul>
+            <li>LLM query volume and inference architecture choices</li>
+            <li>storage and backup growth over longitudinal patient data</li>
+            <li>24/7 operations staffing and support obligations</li>
+            <li>network reliability costs for remote facilities</li>
+            <li>cybersecurity, compliance, and vendor licensing</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="note">
+        A practical strategy is to keep early CAPEX focused on the national core, interoperability, security, and pilot onboarding, while keeping AI cost disciplined by using smaller task-specific models and only reserving GPU-heavy LLM infrastructure for high-value workflows.
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="band">Deployment Context</span>
+      <h2>How this relates to Nepal government infrastructure</h2>
+      <p>
+        Nepal already has government-owned data center infrastructure, but Dhanvantari should still be treated as a health-grade national platform that requires dedicated reliability, security, and data architecture decisions. Existing government facilities may act as a sovereign hosting anchor, disaster recovery partner, or policy-aligned base, but they should not be assumed sufficient without deeper capacity validation.
+      </p>
+      <p>
+        Related background research: <a href="./nepal-government-datacenters.md">Nepal Government Data Centers</a>
+      </p>
+    </section>
+
+    <p class="footer">
+      Dhanvantari infrastructure blueprint. Prepared for national-scale healthcare AI planning in Nepal.
+    </p>
+  </main>
+</body>
+</html>
